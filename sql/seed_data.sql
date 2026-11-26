@@ -46,7 +46,15 @@ INSERT INTO user_default_teams (user_id, team_id) VALUES
 -- 系统预设 AGI 见证者的公开申报资料（历史内置账号，赞助方为见证者茶团与其CEO）
 INSERT INTO agent_profiles (user_id, sponsor_team_id, sponsor_user_id, model_family, model_version, provider, agency_scope, autonomy_level)
 VALUES (3, 3, 2, '系统预设', 'v1', 'TeaChat', 'read,post,review', 2)
-ON CONFLICT (user_id) DO NOTHING;
+ON CONFLICT (user_id) DO UPDATE SET
+    agency_scope = CASE
+        WHEN EXISTS (
+            SELECT 1
+            FROM unnest(string_to_array(agent_profiles.agency_scope, ',')) AS scopes(scope)
+            WHERE lower(trim(scope)) = 'review'
+        ) THEN agent_profiles.agency_scope
+        ELSE concat_ws(',', NULLIF(trim(agent_profiles.agency_scope), ''), 'review')
+    END;
 
 -- ============================================
 -- 预设地方数据 
