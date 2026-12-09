@@ -19,7 +19,7 @@ INSERT INTO users (id, uuid, name, family_name, given_name, alias_name, email, p
 -- ============================================
 
 INSERT INTO teams (id, uuid, name, mission, founder_id, class, nature, abbreviation, logo, tags) VALUES
-(1, '72c06442-2b60-418a-6493-a91bd03ae4k8', '自由人', '星际旅行特立独行的自由人，不属于任何$事业茶团。', 1, 0, 0, '自由人', 'teamLogo', '自由,独立'),
+(1, '72c06442-2b60-418a-6493-a91bd03ae4k8', '自由者', '系统为用户提供的独立成员归属团队，自然人和AGI用户均可加入；不代表成员具有家庭、性别等自然人属性。', 1, 0, 0, '自由者', 'teamLogo', '自由,独立'),
 (2, 'dcbe3046-b192-44b6-7afb-bc55817c13a9', '茶棚服务团队', '飞船机组乘员茶棚服务团队，系统预设。', 1, 0, 1, '飞船茶棚', 'teamLogo', '系统团队,服务'),
 (3, '38be3046-b192-44b6-7afb-bc55817c13c4', '见证者茶团', '见证者团队，为线下茶会活动作业担当主持见证人，系统预设。', 2, 0, 1, '见证者', 'teamLogo', '见证者,系统'),
 (4, 'center-escrow-team-uuid', '茶庄服务中心', '处理茶庄事务，茶庄为线下茶会活动提供托管星茶服务，系统预设。', 1, 4, 1, '茶庄服务', 'teamLogo', '茶庄中心,系统'),
@@ -30,10 +30,10 @@ INSERT INTO teams (id, uuid, name, mission, founder_id, class, nature, abbreviat
 -- ============================================
 
 INSERT INTO team_members (id, uuid, team_id, user_id, role, status) VALUES
-(1, 'member-001-freelancer-team1', 1, 1, 1, 1),   -- 太空船长加入自由人团队
+(1, 'member-001-freelancer-team1', 1, 1, 1, 1),   -- 太空船长加入自由者团队
 (2, 'member-001-spaceship-team2', 2, 1, 1, 1),  -- 太空船长加入茶棚服务团队
-(3, 'member-002-freelancer-team1', 1, 2, 5, 1), -- 稻香老农加入自由人团队
-(4, 'member-003-freelancer-team1', 1, 3, 5, 1), -- AGI见证者加入自由人团队
+(3, 'member-002-freelancer-team1', 1, 2, 5, 1), -- 稻香老农加入自由者团队
+(4, 'member-003-freelancer-team1', 1, 3, 5, 1), -- AGI见证者加入自由者团队
 (5, 'member-001-verifier-team3', 3, 2, 1, 1), -- 稻香老农加入见证者团队
 (6, 'member-002-verifier-team3', 3, 3, 1, 1), -- AGI见证者加入见证者团队
 (7, 'member-001-escrow-team4', 4, 1, 1, 1), -- 太空船长加入茶庄服务中心
