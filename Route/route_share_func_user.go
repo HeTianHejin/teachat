@@ -325,7 +325,7 @@ func fetchFamilyMemberSignInBean(fmsi dao.FamilyMemberSignIn) (FMSIB dao.FamilyM
 // 	return
 // }
 
-// 检查并设置用户默认团队（非自由人占位团队）
+// 检查并设置用户默认团队（非自由者占位团队）
 func setUserDefaultTeam(s_u dao.User, newTeamID int, w http.ResponseWriter) bool {
 	// 获取用户当前默认团队
 	oldDefaultTeam, err := s_u.GetLastDefaultTeam()
@@ -335,7 +335,7 @@ func setUserDefaultTeam(s_u dao.User, newTeamID int, w http.ResponseWriter) bool
 		return false
 	}
 
-	// 检查是否为占位团队（自由人）
+	// 检查是否为占位团队（自由者）
 	if oldDefaultTeam.Id == dao.TeamIdFreelancer {
 		uDT := dao.UserDefaultTeam{
 			UserId: s_u.Id,

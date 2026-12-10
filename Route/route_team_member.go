@@ -922,7 +922,7 @@ func MemberApplicationReply(w http.ResponseWriter, r *http.Request) {
 			report(w, s_u, "你好，茶博士正在忙碌中，稍后再试。")
 			return
 		}
-		//检查茶友加入茶团计数，如果是1，默认的自由人，改设当前团队为默认团队
+		//检查茶友加入茶团计数，如果是1，默认的自由者，改设当前团队为默认团队
 		count, err := dao.GetUserSurvivalTeamsCount(applicant.Id)
 		if err != nil {
 			util.Error("Cannot get survival teams count for user %d: %v", applicant.Id, err)
@@ -1477,7 +1477,7 @@ func MemberInvitationReply(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 
-		//检查默认团队是否自由人，是就更换为当前茶团
+		//检查默认团队是否自由者，是就更换为当前茶团
 		defaultTeam, err := reply_user.GetLastDefaultTeam()
 		if err != nil {
 			util.Debug(reply_user.Email, " Cannot get default team", err)

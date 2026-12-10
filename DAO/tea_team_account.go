@@ -195,9 +195,9 @@ func GetTeaTeamAccountByTeamId(teamId int) (TeaTeamAccount, error) {
 		return account, fmt.Errorf("团队id不能为0，请输入有效id")
 	}
 
-	// 自由人团队没有星茶资产，返回特殊的冻结账户
+	// 自由者团队没有星茶资产，返回特殊的冻结账户
 	if teamId == TeamIdFreelancer {
-		reason := "自由人团队不支持星茶资产"
+		reason := "自由者团队不支持星茶资产"
 		account = TeaTeamAccount{
 			TeamId:            TeamIdFreelancer,
 			BalanceMilligrams: 0,
@@ -266,7 +266,7 @@ func (account *TeaTeamAccount) UpdateStatus(status, reason string) error {
 
 // EnsureTeaTeamAccountExists 确保团队有星茶账户
 func EnsureTeaTeamAccountExists(teamId int) error {
-	// 自由人团队不应该有星茶资产
+	// 自由者团队不应该有星茶资产
 	if teamId == TeamIdFreelancer {
 		return nil
 	}
@@ -277,7 +277,7 @@ func EnsureTeaTeamAccountExists(teamId int) error {
 		return fmt.Errorf("检查团队账户存在性失败: %v", err)
 	}
 
-	// 查存在性，不存在则创建（对所有非自由人团队都生效）
+	// 查存在性，不存在则创建（对所有非自由者团队都生效）
 	if !exists {
 		// 公共治理团队需要正常的星茶账户来接收罚没星茶
 		account := &TeaTeamAccount{
@@ -301,9 +301,9 @@ func EnsureTeaTeamAccountExists(teamId int) error {
 
 // CheckTeaTeamAccountFrozen 检查团队账户是否被冻结
 func CheckTeaTeamAccountFrozen(teamId int) (bool, string, error) {
-	// 自由人团队没有星茶资产，视为冻结状态
+	// 自由者团队没有星茶资产，视为冻结状态
 	if teamId == TeamIdFreelancer {
-		return true, "自由人团队不支持星茶资产", nil
+		return true, "自由者团队不支持星茶资产", nil
 	}
 
 	var status string
@@ -460,7 +460,7 @@ func CreateTeaTeamToUserTransferOut(fromTeamId, initiatorUserId, toUserId int, a
 	var transfer TeaTeamToUserTransferOut
 
 	if fromTeamId == TeamIdFreelancer {
-		return transfer, fmt.Errorf("自由人团队不支持星茶转账")
+		return transfer, fmt.Errorf("自由者团队不支持星茶转账")
 	}
 
 	if amountMilligrams <= 0 {
@@ -551,7 +551,7 @@ func CreateTeaTeamToTeamTransferOut(fromTeamId, initiatorUserId, toTeamId int, a
 	var transfer TeaTeamToTeamTransferOut
 
 	if fromTeamId == TeamIdFreelancer || toTeamId == TeamIdFreelancer {
-		return transfer, fmt.Errorf("自由人团队不支持星茶转账")
+		return transfer, fmt.Errorf("自由者团队不支持星茶转账")
 	}
 
 	if amountMilligrams <= 0 {
@@ -647,7 +647,7 @@ func CreateEscrowTransferOut(fromTeamId, initiatorUserId int, amountMilligrams i
 	toTeamId := TeamIdEscrow
 
 	if fromTeamId == TeamIdFreelancer {
-		return transfer, fmt.Errorf("自由人团队不支持星茶转账")
+		return transfer, fmt.Errorf("自由者团队不支持星茶转账")
 	}
 
 	if fromTeamId == toTeamId {
@@ -1173,7 +1173,7 @@ func TeaTeamToTeamCompletedTransfers(team_id, page, limit int, ctx context.Conte
 		return nil, fmt.Errorf("团队ID不能为0")
 	}
 	if team_id == TeamIdFreelancer {
-		return nil, fmt.Errorf("自由人团队没有星茶帐户")
+		return nil, fmt.Errorf("自由者团队没有星茶帐户")
 	}
 	rows, err := DB.QueryContext(ctx, `
 		SELECT id, uuid, from_team_id, from_team_name, to_team_id, to_team_name,
@@ -1213,7 +1213,7 @@ func TeaTeamToTeamCompletedTransfers(team_id, page, limit int, ctx context.Conte
 // TeaTeamToUserCompletedTransfers 获取团队对用户的已完成状态星茶转账记录 0211
 func TeaTeamToUserCompletedTransfers(teamId, page, limit int, ctx context.Context) ([]TeaTeamToUserTransferOut, error) {
 	if teamId == TeamIdFreelancer {
-		return nil, fmt.Errorf("自由人团队没有星茶帐户")
+		return nil, fmt.Errorf("自由者团队没有星茶帐户")
 	}
 	if teamId <= 0 {
 		return nil, fmt.Errorf("团队ID必须大于0")
@@ -1267,7 +1267,7 @@ func TeaTeamToUserCompletedTransfers(teamId, page, limit int, ctx context.Contex
 // TeaTeamToTeamOutstandingTransfers 获取团队对团队的未成功页面（包含不批准、待接收、被拒绝、超时）
 func TeaTeamToTeamOutstandingTransfers(teamId, page, limit int, ctx context.Context) ([]TeaTeamToTeamTransferOut, error) {
 	if teamId == TeamIdFreelancer {
-		return nil, fmt.Errorf("自由人团队没有星茶帐户")
+		return nil, fmt.Errorf("自由者团队没有星茶帐户")
 	}
 	if teamId <= 0 {
 		return nil, fmt.Errorf("团队ID必须大于0")
@@ -1316,7 +1316,7 @@ func TeaTeamToTeamOutstandingTransfers(teamId, page, limit int, ctx context.Cont
 // TeaTeamToUserOutstandingTransfers 获取团队对用户的未成功页面（包含不批准、待接收、被拒绝、超时）
 func TeaTeamToUserOutstandingTransfers(teamId, page, limit int, ctx context.Context) ([]TeaTeamToUserTransferOut, error) {
 	if teamId == TeamIdFreelancer {
-		return nil, fmt.Errorf("自由人团队没有星茶帐户")
+		return nil, fmt.Errorf("自由者团队没有星茶帐户")
 	}
 	if teamId <= 0 {
 		return nil, fmt.Errorf("团队ID必须大于0")

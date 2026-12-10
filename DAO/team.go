@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-// 自由人团队缓存相关变量
+// 自由者团队缓存相关变量
 var (
 	freelancerTeam     Team
 	freelancerTeamOnce sync.Once
@@ -41,7 +41,7 @@ var RoleNameMap = map[int]string{
 
 const (
 	TeamIdNone          = 0 // 0
-	TeamIdFreelancer    = 1 // 1  系统预设"自由人"$事业茶团团队，系统预设，这是所有注册用户的默认$事业茶团，没有星茶资产
+	TeamIdFreelancer    = 1 // 1  系统预设"自由者"$事业茶团团队，系统预设，这是所有注册用户的默认$事业茶团，没有星茶资产
 	TeamIdSpaceshipCrew = 2 // 2   飞船茶棚团队，系统预设
 
 	// 见证者角色是类似大观园海棠诗社活动中的李纨社长角色，批准主题、主持活动及裁判"违规"情形，将阻止贾宝玉作西厢记类那种"男女礼教脱轨诗"或者禁止薛蟠那种酒色情诗；
@@ -62,7 +62,7 @@ const (
 
 var (
 	TeamUUIDSpaceshipCrew    = "dcbe3046-b192-44b6-7afb-bc55817c13a9" // 飞船茶棚团队UUID，预留
-	TeamUUIDFreelancer       = "72c06442-2b60-418a-6493-a91bd03ae4k8" // 自由人团队UUID，预留
+	TeamUUIDFreelancer       = "72c06442-2b60-418a-6493-a91bd03ae4k8" // 自由者团队UUID，预留
 	TeamUUIDVerifier         = "38be3046-b192-44b6-7afb-bc55817c13c4" // 见证者团队UUID，预留
 	TeamUUIDEscrow           = "center-escrow-team-uuid"              // 托管"星茶"团队UUID，预留
 	TeamUUIDPublicGovernance = "public-governance-team-uuid"          // 公共治理团队UUID，预留
@@ -321,7 +321,7 @@ func (team *Team) NatureName() string {
 }
 
 // IsPeerCandidate 判断该团队是否能参与同行判断（职业团队才参与）
-// 注意：系统团队（class = 0）和自由人团队（nature = 0）不参与同行判断
+// 注意：系统团队（class = 0）和自由者团队（nature = 0）不参与同行判断
 func (team *Team) IsPeerCandidate() bool {
 	return team.IsProfessional() &&
 		!team.IsDeleted() &&
@@ -731,7 +731,7 @@ func GetUserSurvivalTeams(user_id int, ctx context.Context) ([]Team, error) {
 	return teams, nil
 }
 
-// SurvivalTeamsCount() 获取用户当前所在的状态正常的全部$事业茶团计数(包括系统预留的"自由人"$事业茶团)
+// SurvivalTeamsCount() 获取用户当前所在的状态正常的全部$事业茶团计数(包括系统预留的"自由者"$事业茶团)
 func GetUserSurvivalTeamsCount(user_id int) (count int, err error) {
 	query := `
         SELECT COUNT(DISTINCT teams.id)
@@ -744,7 +744,7 @@ func GetUserSurvivalTeamsCount(user_id int) (count int, err error) {
 	return
 }
 
-// 获取用户全部$事业团队id，排除无事业意义自由人团队id
+// 获取用户全部$事业团队id，排除无事业意义自由者团队id
 // 包含曾经已经退出的团队id，
 // 包含已经被删除的团队id，
 func GetUserAllTeamsId(user_id int) (team_ids []int, err error) {
@@ -1796,7 +1796,7 @@ func findSpouse(familyId int, ceoGender Gender) (FamilyMember, error) {
 	return spouse, nil
 }
 
-// fetchFreelancerTeam 从数据库获取自由人团队（无缓存）
+// fetchFreelancerTeam 从数据库获取自由者团队（无缓存）
 func fetchFreelancerTeam(ctx context.Context) (Team, error) {
 
 	const query = `SELECT id, uuid, name, mission, founder_id, created_at, class, nature,
@@ -1821,7 +1821,7 @@ func fetchFreelancerTeam(ctx context.Context) (Team, error) {
 	return team, nil
 }
 
-// GetFreelancerTeam 获取缓存的自由人团队（线程安全）
+// GetFreelancerTeam 获取缓存的自由者团队（线程安全）
 func GetFreelancerTeam(ctx context.Context) (Team, error) {
 	freelancerTeamOnce.Do(func() {
 		util.Debug("Initializing freelancer team cache")

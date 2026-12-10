@@ -43,7 +43,7 @@ func fetchTeamBean(team dao.Team) (TeamBean dao.TeamBean, err error) {
 	TeamBean.MembersCount = activeMemberCount
 
 	if team.Id == dao.TeamIdFreelancer {
-		//茶友的默认团队还是“自由人”的情况
+		//茶友的默认团队还是“自由者”的情况
 		TeamBean.CEO = founder
 		TeamBean.CEOTeam = TeamBean.FounderTeam
 		TeamBean.CEODefaultFamily = TeamBean.FounderDefaultFamily

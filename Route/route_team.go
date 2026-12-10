@@ -235,10 +235,10 @@ func CreateTeamPost(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	//检测新团队名字是否包含“自由人”这样的保留关键字，
-	if strings.Contains(new_name, "自由人") || strings.Contains(new_name, "Freelancer") {
+	//检测新团队名字是否包含“自由者”这样的保留关键字，
+	if strings.Contains(new_name, "自由者") || strings.Contains(new_name, "Freelancer") {
 		//不允许，以免误导其他茶友
-		report(w, s_u, "你好，茶团名称不能包含“自由人”这样的保留关键字，请换一个更响亮的团名，再试一次。")
+		report(w, s_u, "你好，茶团名称不能包含“自由者”这样的保留关键字，请换一个更响亮的团名，再试一次。")
 		return
 	}
 	if err = old_team.GetByAbbreviation(); err == nil {
@@ -246,10 +246,10 @@ func CreateTeamPost(w http.ResponseWriter, r *http.Request) {
 		report(w, s_u, "你好，茶博士摸摸头，竟然说这个茶团简称已经被占用，请换一个更响亮的团名，再试一次。")
 		return
 	}
-	//检测abbr中是否包含“自由人”或者“Freelancer”.
-	if strings.Contains(abbr, "自由人") || strings.Contains(abbr, "Freelancer") {
+	//检测abbr中是否包含“自由者”或者“Freelancer”.
+	if strings.Contains(abbr, "自由者") || strings.Contains(abbr, "Freelancer") {
 		//不允许使用的保留关键字
-		report(w, s_u, "你好，茶团简称不能包含“自由人”或者“Freelancer”这样的保留关键字，请换一个更响亮的团名简称，再试一次。")
+		report(w, s_u, "你好，茶团简称不能包含“自由者”或者“Freelancer”这样的保留关键字，请换一个更响亮的团名简称，再试一次。")
 		return
 	}
 
@@ -402,7 +402,7 @@ func JoinedTeams(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(survival_team_slice) == 0 {
-		//发生错误，至少有一个自由人团队
+		//发生错误，至少有一个自由者团队
 		util.Debug(" something wrong, at least one freelancer team should be in joined teams")
 		report(w, s_u, "你好，茶博士未能帮忙查看茶团，请稍后再试。")
 		return
@@ -419,7 +419,7 @@ func JoinedTeams(w http.ResponseWriter, r *http.Request) {
 		}
 	} else {
 		if filter == "public" {
-			//仅自由人默认团队
+			//仅自由者默认团队
 			filtered_teams = survival_team_slice
 		} else {
 			//没有私密团队
@@ -556,7 +556,7 @@ func TeamDetail(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if uuid == dao.TeamUUIDFreelancer {
-		report(w, s_u, "转会自由人，星际旅行特立独行的茶客，不属于任何事业茶团。")
+		report(w, s_u, "转会自由者，星际旅行特立独行的茶客，不属于任何事业茶团。")
 		return
 	}
 

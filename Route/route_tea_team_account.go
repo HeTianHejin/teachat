@@ -1269,7 +1269,7 @@ func GetTeaTeamToTeamCompletedTransfers(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		respondWithError(w, http.StatusForbidden, "自由人团队不能查看团队转账纪录")
+		respondWithError(w, http.StatusForbidden, "自由者团队不能查看团队转账纪录")
 		return
 	}
 	team, err := dao.GetTeamByID(teamIdStr)
@@ -1355,7 +1355,7 @@ func GetTeaTeamToUserCompletedTransfers(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		respondWithError(w, http.StatusForbidden, "自由人团队不能查看团队转账纪录")
+		respondWithError(w, http.StatusForbidden, "自由者团队不能查看团队转账纪录")
 		return
 	}
 	team, err := dao.GetTeamByID(teamIdStr)
@@ -1438,7 +1438,7 @@ func GetTeaTeamToTeamOutstandingTransfers(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		respondWithError(w, http.StatusForbidden, "自由人团队不能查看团队转账纪录")
+		respondWithError(w, http.StatusForbidden, "自由者团队不能查看团队转账纪录")
 		return
 	}
 	team, err := dao.GetTeamByID(teamIdStr)
@@ -1516,7 +1516,7 @@ func GetTeaTeamToUserOutstandingTransfers(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		respondWithError(w, http.StatusForbidden, "自由人团队不能查看团队转账纪录")
+		respondWithError(w, http.StatusForbidden, "自由者团队不能查看团队转账纪录")
 		return
 	}
 	team, err := dao.GetTeamByID(teamIdStr)
@@ -1758,7 +1758,7 @@ func GetTeaTeamFromTeamCompletedTransfers(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		report(w, s_u, "自由人团队不能查看团队转账纪录。")
+		report(w, s_u, "自由者团队不能查看团队转账纪录。")
 		return
 	}
 	team, err := dao.GetTeam(teamId)
@@ -1837,7 +1837,7 @@ func GetTeaTeamFromUserCompletedTransfers(w http.ResponseWriter, r *http.Request
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		report(w, s_u, "自由人团队不能查看团队转账纪录。")
+		report(w, s_u, "自由者团队不能查看团队转账纪录。")
 		return
 	}
 	team, err := dao.GetTeam(teamId)
@@ -1916,7 +1916,7 @@ func GetTeaTeamFromTeamRejectedTransfers(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		report(w, s_u, "自由人团队不能查看团队转账纪录。")
+		report(w, s_u, "自由者团队不能查看团队转账纪录。")
 		return
 	}
 	team, err := dao.GetTeam(teamId)
@@ -1997,7 +1997,7 @@ func GetTeaTeamFromUserRejectedTransfers(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		report(w, s_u, "自由人团队不能查看团队转账纪录。")
+		report(w, s_u, "自由者团队不能查看团队转账纪录。")
 		return
 	}
 	team, err := dao.GetTeam(teamId)
@@ -2076,7 +2076,7 @@ func GetTeaTeamFromTeamExpiredTransfers(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		report(w, s_u, "自由人团队不能查看团队转账纪录。")
+		report(w, s_u, "自由者团队不能查看团队转账纪录。")
 		return
 	}
 	team, err := dao.GetTeam(teamId)
@@ -2156,7 +2156,7 @@ func GetTeaTeamFromUserExpiredTransfers(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	if teamId == dao.TeamIdFreelancer {
-		report(w, s_u, "自由人团队不能查看团队转账纪录。")
+		report(w, s_u, "自由者团队不能查看团队转账纪录。")
 		return
 	}
 	team, err := dao.GetTeam(teamId)

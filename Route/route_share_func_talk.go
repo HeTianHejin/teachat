@@ -206,7 +206,7 @@ func fetchObjectiveBean(ob dao.Objective) (ObjectiveBean dao.ObjectiveBean, err 
 	}
 	oB.Author = user
 
-	//作者发帖时选择的成员身份所属茶团，$事业团队id或者&family家庭id。换句话说就是代表那个团队或者家庭说茶话？（注意个人身份发言是代表“自由人”茶团）
+	//作者发帖时选择的成员身份所属茶团，$事业团队id或者&family家庭id。换句话说就是代表那个团队或者家庭说茶话？（注意个人身份发言是代表“自由者”茶团）
 
 	oB.AuthorFamily, err = dao.GetFamily(ob.FamilyId)
 	if err != nil {
@@ -258,7 +258,7 @@ func fetchProjectBean(project dao.Project) (ProjectBean dao.ProjectBean, err err
 	}
 	pb.Author = author
 
-	//作者发帖时选择的成员身份所属茶团，$事业团队id或者&family家庭id。换句话说就是代表那个团队或者家庭说茶话？（注意个人身份发言是代表“自由人”茶团）
+	//作者发帖时选择的成员身份所属茶团，$事业团队id或者&family家庭id。换句话说就是代表那个团队或者家庭说茶话？（注意个人身份发言是代表“自由者”茶团）
 
 	pb.AuthorFamily, err = dao.GetFamily(project.FamilyId)
 	if err != nil {
@@ -313,7 +313,7 @@ func fetchPostBean(post dao.Post) (PostBean dao.PostBean, err error) {
 	}
 	PostBean.Author = author
 
-	//作者发帖时选择的成员身份所属茶团，$事业团队id或者&family家庭id。换句话说就是代表那个团队或者家庭说茶话？（注意个人身份发言是代表“自由人”茶团）
+	//作者发帖时选择的成员身份所属茶团，$事业团队id或者&family家庭id。换句话说就是代表那个团队或者家庭说茶话？（注意个人身份发言是代表“自由者”茶团）
 
 	family, err := dao.GetFamily(post.FamilyId)
 	if err != nil {

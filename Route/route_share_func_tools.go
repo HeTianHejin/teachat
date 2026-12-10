@@ -662,7 +662,7 @@ func validateObjectiveCreateParams(team_id int, s_u dao.User, w http.ResponseWri
 	}
 
 	if team_id == dao.TeamIdFreelancer {
-		report(w, s_u, "你好，茶博士查阅了天书黄页，四海为家的自由人，今天不适宜发表茶话。")
+		report(w, s_u, "你好，茶博士查阅了天书黄页，四海为家的自由者，今天不适宜发表茶话。")
 		return false, nil
 	}
 

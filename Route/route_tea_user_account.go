@@ -522,9 +522,9 @@ func CreateTeaUserToTeamTransferAPI(w http.ResponseWriter, r *http.Request) {
 		req.ExpireHours = 24 // 默认24小时
 	}
 
-	// 检查是否向自由人团队转账（自由人团队ID为2）
+	// 检查是否向自由者团队转账（自由者团队ID为2）
 	if req.ToTeamId == dao.TeamIdFreelancer {
-		respondWithError(w, http.StatusBadRequest, "不能向自由人团队转账，自由人团队不支持星茶资产")
+		respondWithError(w, http.StatusBadRequest, "不能向自由者团队转账，自由者团队不支持星茶资产")
 		return
 	}
 

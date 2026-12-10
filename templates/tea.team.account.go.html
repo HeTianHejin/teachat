@@ -427,9 +427,9 @@ function submitTransfer() {
             alert('请输入有效的接收方团队ID');
             return;
         }
-        // 检查是否向自由人团队转账（自由人团队ID为2）
+        // 检查是否向自由者团队转账（自由者团队ID为2）
         if (transferData.to_team_id === 2) {
-            alert('不能向自由人团队转账，自由人团队不支持星茶资产');
+            alert('不能向自由者团队转账，自由者团队不支持星茶资产');
             return;
         }
     } else {

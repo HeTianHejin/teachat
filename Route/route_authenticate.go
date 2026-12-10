@@ -124,7 +124,7 @@ func SignupPost(w http.ResponseWriter, r *http.Request) {
 		report(w, s_u, "你好，粗鲁的茶博士因找不到笔导致注册失败，请确认情况后重试。")
 		return
 	}
-	// 将新成员添加进默认的自由人茶团
+	// 将新成员添加进默认的自由者茶团
 	team_member := dao.TeamMember{
 		TeamId: dao.TeamIdFreelancer,
 		UserId: newU.Id,
@@ -136,7 +136,7 @@ func SignupPost(w http.ResponseWriter, r *http.Request) {
 		report(w, s_u, "你好，满头大汗的茶博士因找不到笔导致注册失败，请确认情况后重试。")
 		return
 	}
-	//设置茶棚预设的默认团队（自由人）
+	//设置茶棚预设的默认团队（自由者）
 	udt := dao.UserDefaultTeam{
 		UserId: newU.Id,
 		TeamId: dao.TeamIdFreelancer,

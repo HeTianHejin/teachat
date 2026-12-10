@@ -250,7 +250,7 @@ type TeaUserToUserTransferOut struct {
 }
 
 // 用户对团队，专用星茶转账结构体
-// 注意不能转出0/负数，不能转给自己、自由人团队id=TeamIdFreelancer(2)，不能转给被冻结Team星茶账户
+// 注意不能转出0/负数，不能转给自己、自由者团队id=TeamIdFreelancer(2)，不能转给被冻结Team星茶账户
 type TeaUserToTeamTransferOut struct {
 	Id           int
 	Uuid         string
