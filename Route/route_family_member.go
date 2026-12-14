@@ -411,6 +411,12 @@ func FamilyMemberSignInReply(w http.ResponseWriter, r *http.Request) {
 			report(w, s_u, "你好，茶博士正在忙碌中，厚厚的眼镜失踪了，稍后再试。")
 			return
 		}
+		//新家庭成员同时加入该家庭的亲友团
+		if err = dao.AddFamilyMemberToFriendTeam(family_member.FamilyId, family_member.UserId); err != nil {
+			util.Error("Cannot add user %d to friend team of family %d: %v", family_member.UserId, family_member.FamilyId, err)
+			report(w, s_u, "你好，茶博士正在忙碌中，已成为家庭成员，但未能加入亲友团，请稍后再试。")
+			return
+		}
 		//如果role==1，2，表示家庭成员是家庭的父母角色，那么需要更新家庭的名称
 		if family_member.Role == dao.FamilyMemberRoleHusband || family_member.Role == dao.FamilyMemberRoleWife {
 			family := dao.Family{

@@ -1701,6 +1701,49 @@ func ConvertFamilyToFriendTeam(familyId int, ceoUser User) (int, error) {
 	return team.Id, nil
 }
 
+// AddFamilyMemberToFriendTeam 将确认加入家庭的用户添加为该家庭亲友团的成员。
+// 亲友团不存在时不创建，由用户自行到家庭详情页创建；已是正常成员时不重复添加；
+// 曾退出过的成员则恢复为正常状态，并保留原有角色。
+func AddFamilyMemberToFriendTeam(familyId, userId int) error {
+	if familyId == FamilyIdUnknown || userId == 0 {
+		return fmt.Errorf("invalid familyId or userId")
+	}
+
+	team := Team{Abbreviation: fmt.Sprintf("%d亲友团", familyId)}
+	if err := team.GetByAbbreviation(); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		return fmt.Errorf("failed to get friend team of family %d: %v", familyId, err)
+	}
+
+	teamMember, err := GetMemberByTeamIdUserId(team.Id, userId)
+	if err == nil {
+		if teamMember.Status == TeamMemberStatusActive {
+			return nil
+		}
+		teamMember.Status = TeamMemberStatusActive
+		if err := teamMember.UpdateRoleStatus(); err != nil {
+			return fmt.Errorf("failed to reactivate friend team member %d: %v", userId, err)
+		}
+		return nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return fmt.Errorf("failed to check friend team member %d: %v", userId, err)
+	}
+
+	teamMember = TeamMember{
+		TeamId: team.Id,
+		UserId: userId,
+		Role:   RoleTaster,
+		Status: TeamMemberStatusActive,
+	}
+	if err := teamMember.Create(); err != nil {
+		return fmt.Errorf("failed to add user %d to friend team %d: %v", userId, team.Id, err)
+	}
+	return nil
+}
+
 // createTeamAccountWithinTx 在事务内为团队创建星茶账户
 func createTeamAccountWithinTx(tx *sql.Tx, teamId int) error {
 	// 检查账户是否已存在

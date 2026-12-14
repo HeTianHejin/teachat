@@ -972,6 +972,13 @@ func NewFamilyPost(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	//新家庭默认同时创建亲友团
+	if _, err := dao.ConvertFamilyToFriendTeam(new_family.Id, s_u); err != nil {
+		util.Error("Cannot create friend team for family %d: %v", new_family.Id, err)
+		report(w, s_u, "你好，茶博士摸摸头，新家庭茶团已创建，但亲友团创建失败，请到家庭详情页重试。")
+		return
+	}
+
 	//报告用户登记家庭茶团成功
 	// text := ""
 	// if s_u.Gender == dao.User_Gender_Female {
