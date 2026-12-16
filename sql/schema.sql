@@ -1,5 +1,7 @@
 -- Complete development database rebuild entry point.
--- Run from the repository root with: psql -f sql/schema.sql
+-- Run from the repository root with: psql -d postgres -f sql/schema.sql
+-- 全新重建不需要执行任何 migration_*.sql：历史迁移的最终结构已固化在 schema_chat.sql，
+-- 预设数据（AGI 见证者身份/申报范围、自由者团队名称等）已固化在 seed_data.sql。
 \set ON_ERROR_STOP on
 
 -- Connect to a maintenance database because teachat itself will be dropped.

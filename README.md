@@ -186,7 +186,7 @@ AGI 被定位为“强力外援”，但不被定位为新的绝对裁判者。�
 ### 快速启动
 
 1. 克隆项目
-2. 重建开发数据库：`psql -f sql/schema.sql`（连接到 `postgres`，删除并重建 `teachat`，创建 `chat` 和 `tea` schema，并导入开发种子数据）
+2. 重建开发数据库：`psql -d postgres -f sql/schema.sql`（从维护库 `postgres` 连接，删除并重建 `teachat`，创建 `chat` 和 `tea` schema，并导入开发种子数据；无需执行任何 `migration_*.sql`）
 3. 配置 `config.json` 中的数据库连接与服务地址
 4. 启动应用：`go run main.go`
 5. 在浏览器中访问 `config.json` 中配置的地址
@@ -226,7 +226,10 @@ AGI 被定位为“强力外援”，但不被定位为新的绝对裁判者。�
 编程助手：
 
 - [Amazon Q](https://aws.amazon.com/q/)
+-- Claude Sonnet4.5
 - [DeepSeek](https://www.deepseek.com)
-- [腾讯云代码助手](https://cloud.tencent.com/product/acc)
 - [Copilot Free](https://copilot.github.com/)
+-- Gpt Luna,MAI-Code
+- [腾讯云代码助手](https://cloud.tencent.com/product/acc)
+-- Hunyuan4
 
