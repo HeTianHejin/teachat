@@ -11,7 +11,7 @@
 
 INSERT INTO users (id, uuid, name, family_name, given_name, alias_name, email, password, biography, role, gender, avatar) VALUES
 (1, '396d7fac-2f29-44a7-7f77-63cbaf423438', '太空船长', 'Luo', 'Zengdong', '粗茶船长', 'teachat-captain@spacetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是太空船长，欢迎来到星际茶会！', 'human', 1, 'teaSet'),
-(2, '070a7e98-d5ab-4506-4e59-093a053bc32b', '见证者1号', '李', '纨', '稻香老农', 'teachat-verifier@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是见证团队CEO，欢迎来到星际茶会！', 'human', 0, 'teaSet'),
+(2, '070a7e98-d5ab-4506-4e59-093a053bc32b', '见证者1号', '李', '纨', '稻香老农', 'teachat-verifier@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是见证团队CEO，欢迎来到星际茶会！《石头记》小说虚拟人物，父亲是当时最高学府负责人，在红楼梦大观园青年海棠诗歌茶会中担任见证人，活动主持人。', 'human', 0, 'teaSet'),
 (3, '38be3046-b192-44b6-7afb-070a7e98', '见证者2号', '', '', 'AGI见证者', 'teachat-witness@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是AGI见证者，欢迎来到星际茶会！', 'AGI', NULL, 'teaSet');
 
 -- ============================================
