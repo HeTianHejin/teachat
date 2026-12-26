@@ -2,6 +2,7 @@ package dao
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
@@ -1107,4 +1108,46 @@ func GetAllSkills(ctx context.Context) ([]Skill, error) {
 	}
 
 	return skills, nil
+}
+
+// 为技能审核模块增加事务内读取与更新方法，保留原 Review 兼容入口。
+func (s *Skill) GetByIdOrUUIDWithTx(ctx context.Context, tx *sql.Tx) error {
+	if s.Id <= 0 && s.Uuid == "" {
+		return errors.New("invalid Skill ID or UUID")
+	}
+	return tx.QueryRowContext(ctx, `SELECT id, uuid, COALESCE(user_id, 0), name, nickname, description,
+		strength_level, difficulty_level, category, level, review_status, review_reason,
+		created_at, updated_at, deleted_at
+		FROM skills
+		WHERE (id=$1 OR uuid=$2) AND deleted_at IS NULL
+		FOR UPDATE`, s.Id, s.Uuid).Scan(
+		&s.Id, &s.Uuid, &s.UserId, &s.Name, &s.Nickname, &s.Description,
+		&s.StrengthLevel, &s.DifficultyLevel, &s.Category, &s.Level, &s.ReviewStatus,
+		&s.ReviewReason, &s.CreatedAt, &s.UpdatedAt, &s.DeletedAt,
+	)
+}
+
+func (s *Skill) ReviewWithTx(ctx context.Context, tx *sql.Tx, reviewerId int, approved bool, reason string) error {
+	status := RejectedSkillReviewStatus
+	if approved {
+		status = ApprovedSkillReviewStatus
+		reason = ""
+	}
+	result, err := tx.ExecContext(ctx, `UPDATE skills SET review_status = $2, review_reason = $3,
+		reviewed_by = $4, reviewed_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+		WHERE id = $1 AND review_status = $5 AND user_id <> $4 AND deleted_at IS NULL`,
+		s.Id, status, reason, reviewerId, PendingSkillReviewStatus)
+	if err != nil {
+		return err
+	}
+	updated, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if updated != 1 {
+		return errors.New("技能已被其他操作处理或不在待审核状态")
+	}
+	s.ReviewStatus = status
+	s.ReviewReason = reason
+	return nil
 }

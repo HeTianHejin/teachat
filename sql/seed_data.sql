@@ -6,13 +6,13 @@
 
 -- ============================================
 -- 预设用户数据
--- 测试用户数据，包含太空船长、见证者1号、见证者2号(系统预设的AGI见证者)
+-- 测试用户数据，包含太空船长、见证者1号、见证者2号(系统预设的AI见证者)
 -- ============================================
 
 INSERT INTO users (id, uuid, name, family_name, given_name, alias_name, email, password, biography, role, gender, avatar) VALUES
-(1, '396d7fac-2f29-44a7-7f77-63cbaf423438', '太空船长', 'Luo', 'Zengdong', '粗茶船长', 'teachat-captain@spacetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是太空船长，欢迎来到星际茶会！', 'human', 1, 'teaSet'),
-(2, '070a7e98-d5ab-4506-4e59-093a053bc32b', '见证者1号', '李', '纨', '稻香老农', 'teachat-verifier@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是见证团队CEO，欢迎来到星际茶会！《石头记》小说虚拟人物，父亲是当时最高学府负责人，在红楼梦大观园青年海棠诗歌茶会中担任见证人，活动主持人。', 'human', 0, 'teaSet'),
-(3, '38be3046-b192-44b6-7afb-070a7e98', '见证者2号', '', '', 'AGI见证者', 'teachat-witness@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是AGI见证者，欢迎来到星际茶会！', 'AGI', NULL, 'teaSet');
+(1, '396d7fac-2f29-44a7-7f77-63cbaf423438', '太空船长', '<CEO_FAMILY_NAME>', '<CEO_GIVEN_NAME>', '粗茶船长', 'teachat-captain@spacetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是太空船长，欢迎来到星际茶会！', 'human', 1, 'teaSet'),
+(2, '070a7e98-d5ab-4506-4e59-093a053bc32b', '见证者1号', '李', '纨', '稻香老农', 'teachat-verifier@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是见证者1号，欢迎来到星际茶会！我是《石头记》小说虚拟人物，父亲是当时最高学府负责人，在红楼梦大观园青年海棠诗歌茶会中担任见证人，活动主持人。掌控解题活动流程，释放每个团队的智慧，公道评价解决方案，促进发现最优解是见证者的使命。我是之后的见证者楷模，随后的见证者须要以此精神开展作业。', 'human', 0, 'teaSet'),
+(3, '38be3046-b192-44b6-7afb-070a7e98', '见证者2号', '<WITNESS2_FAMILY_NAME>', '<WITNESS2_GIVEN_NAME>', 'AI见证者', 'teachat-witness@storetravels.com', '$2a$10$JWf84LSbH.88qAELA/ofM.OaybTDqJaG7bzovD0o8/OT7GvJaGBQ6', '我是AI见证者，欢迎来到星际茶会！', 'AGI', NULL, 'teaSet');
 
 -- ============================================
 -- 预设团队数据
@@ -55,6 +55,29 @@ ON CONFLICT (user_id) DO UPDATE SET
         ) THEN agent_profiles.agency_scope
         ELSE concat_ws(',', NULLIF(trim(agent_profiles.agency_scope), ''), 'review')
     END;
+
+-- 永久见证者身份登记：人类1号为楷模，系统预设AGI2号为本地技能审核见证者。
+INSERT INTO verifier_identities (
+    member_no, display_name, identity_kind, user_id, agent_profile_id,
+    status, work_scopes, model_family, model_version, provider, policy_version, activated_at
+)
+VALUES (
+    1, '见证者1号·李纨', 'human', 2, NULL,
+    1, 'skill-review', '', '', '', 'human-verifier-v1', CURRENT_TIMESTAMP
+)
+ON CONFLICT (member_no) DO NOTHING;
+
+INSERT INTO verifier_identities (
+    member_no, display_name, identity_kind, user_id, agent_profile_id,
+    status, work_scopes, model_family, model_version, provider, policy_version, activated_at
+)
+SELECT
+    2, '见证者2号·AGI技能审核', 'agent', u.id, ap.id,
+    1, 'skill-review', ap.model_family, ap.model_version, ap.provider, 'skill-review-v1', CURRENT_TIMESTAMP
+FROM users u
+JOIN agent_profiles ap ON ap.user_id = u.id
+WHERE u.id = 3
+ON CONFLICT (member_no) DO NOTHING;
 
 -- ============================================
 -- 预设地方数据 

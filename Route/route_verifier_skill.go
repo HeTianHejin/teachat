@@ -85,7 +85,7 @@ func HandleVerifierSkillReview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err = skill.Review(r.Context(), user.Id, approved, reason); err != nil {
+	if _, err = dao.ExecuteSkillReview(r.Context(), user.Id, skill.Uuid, approved, reason); err != nil {
 		report(w, *user, fmt.Sprintf("技能审核失败：%v", err))
 		return
 	}
@@ -178,7 +178,7 @@ func HandleVerifierSkillsAPI(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// HandleVerifierSkillReviewAPI 以 JSON 接收审核决定，复用 dao.Skill.Review 完成判定。
+// HandleVerifierSkillReviewAPI 以 JSON 接收审核决定，通过技能审核作业模块事务化完成判定和作业留痕。
 // 请求体示例：{"uuid":"...","action":"approve"} 或 {"uuid":"...","action":"reject","reason":"..."}
 func HandleVerifierSkillReviewAPI(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
@@ -234,14 +234,15 @@ func HandleVerifierSkillReviewAPI(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, http.StatusConflict, "该技能已被处理或不在待审核状态，请刷新列表")
 		return
 	}
-	if err := skill.Review(r.Context(), user.Id, approved, req.Reason); err != nil {
+	reviewedSkill, err := dao.ExecuteSkillReview(r.Context(), user.Id, skill.Uuid, approved, req.Reason)
+	if err != nil {
 		respondWithError(w, http.StatusConflict, fmt.Sprintf("技能审核失败：%v", err))
 		return
 	}
 	respondWithSuccess(w, "技能审核完成", map[string]any{
-		"uuid":                skill.Uuid,
-		"review_status":       int(skill.ReviewStatus),
-		"review_status_label": skill.ReviewStatus.String(),
-		"review_reason":       skill.ReviewReason,
+		"uuid":                reviewedSkill.Uuid,
+		"review_status":       int(reviewedSkill.ReviewStatus),
+		"review_status_label": reviewedSkill.ReviewStatus.String(),
+		"review_reason":       reviewedSkill.ReviewReason,
 	})
 }

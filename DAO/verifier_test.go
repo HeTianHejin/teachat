@@ -1,0 +1,30 @@
+package dao
+
+import "testing"
+
+func TestVerifierIdentityHasWorkScope(t *testing.T) {
+	identity := VerifierIdentity{WorkScopes: "skill-review, tea-circle-analysis"}
+	if !identity.HasWorkScope("skill-review") {
+		t.Fatal("expected skill-review scope")
+	}
+	if !identity.HasWorkScope(" TEA-CIRCLE-ANALYSIS ") {
+		t.Fatal("expected tea-circle-analysis scope")
+	}
+	if identity.HasWorkScope("source-research") {
+		t.Fatal("unexpected source-research scope")
+	}
+}
+
+func TestVerifierTextHash(t *testing.T) {
+	first := hashText("同一内容")
+	second := hashText("同一内容")
+	if first != second {
+		t.Fatal("identical input should produce identical hash")
+	}
+	if first == hashText("不同内容") {
+		t.Fatal("different input should produce different hash")
+	}
+	if len(first) != 64 {
+		t.Fatalf("sha256 hex length = %d, want 64", len(first))
+	}
+}

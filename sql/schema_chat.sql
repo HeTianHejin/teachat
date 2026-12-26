@@ -2075,3 +2075,69 @@ CREATE INDEX idx_groups_class_deleted ON groups(class, deleted_at);
 -- tags字段全文搜索索引（使用GIN索引提高搜索性能）
 CREATE INDEX IF NOT EXISTS idx_teams_tags ON teams USING gin(to_tsvector('simple', tags));
 CREATE INDEX IF NOT EXISTS idx_groups_tags ON groups USING gin(to_tsvector('simple', tags));
+
+-- ============================================
+-- 见证者身份与作业记录
+-- ============================================
+
+-- 永久见证者身份：member_no 不可复用；状态退役只停止新作业，不删除历史记录。
+-- user_id 关联实际登录账号；人类见证者与 AGI 账号都使用同一身份登记机制。
+CREATE TABLE verifier_identities (
+    id                    SERIAL PRIMARY KEY,
+    uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    member_no             INTEGER NOT NULL UNIQUE CHECK (member_no >= 1),
+    display_name          VARCHAR(128) NOT NULL,
+    identity_kind         VARCHAR(16) NOT NULL CHECK (identity_kind IN ('human', 'agent')),
+    user_id               INTEGER UNIQUE REFERENCES users(id) ON DELETE SET NULL,
+    agent_profile_id      INTEGER UNIQUE REFERENCES agent_profiles(id) ON DELETE SET NULL,
+    status                INTEGER NOT NULL DEFAULT 1 CHECK (status BETWEEN 1 AND 3),
+    work_scopes           VARCHAR(500) NOT NULL DEFAULT '',
+    model_family          VARCHAR(128) NOT NULL DEFAULT '',
+    model_version         VARCHAR(128) NOT NULL DEFAULT '',
+    provider              VARCHAR(128) NOT NULL DEFAULT '',
+    policy_version        VARCHAR(128) NOT NULL DEFAULT '',
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    activated_at          TIMESTAMPTZ,
+    retired_at            TIMESTAMPTZ,
+    retired_reason        TEXT,
+    updated_at            TIMESTAMPTZ
+);
+
+CREATE INDEX idx_verifier_identities_user ON verifier_identities(user_id);
+CREATE INDEX idx_verifier_identities_status ON verifier_identities(status);
+
+COMMENT ON TABLE verifier_identities IS '永久见证者身份登记；member_no一经分配不得复用，退役只更新状态';
+COMMENT ON COLUMN verifier_identities.status IS '1启用，2暂停，3退役';
+COMMENT ON COLUMN verifier_identities.work_scopes IS '逗号分隔作业范围，如skill-review,tea-circle-analysis';
+
+-- 通用作业记录：保存执行事实，不保存敏感正文原文。
+CREATE TABLE verifier_work_records (
+    id                    BIGSERIAL PRIMARY KEY,
+    uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    verifier_identity_id  INTEGER NOT NULL REFERENCES verifier_identities(id),
+    executing_user_id     INTEGER REFERENCES users(id),
+    task_type             VARCHAR(64) NOT NULL CHECK (task_type IN ('skill-review','tea-circle-analysis','source-research','human-review')),
+    subject_type          VARCHAR(64) NOT NULL,
+    subject_uuid          VARCHAR(64) NOT NULL,
+    action                VARCHAR(32) NOT NULL CHECK (action IN ('approve','reject','suggest','defer','retry','retire')),
+    outcome               VARCHAR(32) NOT NULL CHECK (outcome IN ('submitted','approved','rejected','deferred','failed','recorded')),
+    reason                TEXT NOT NULL DEFAULT '',
+    evidence_summary      TEXT NOT NULL DEFAULT '',
+    model_family          VARCHAR(128) NOT NULL DEFAULT '',
+    model_version         VARCHAR(128) NOT NULL DEFAULT '',
+    provider              VARCHAR(128) NOT NULL DEFAULT '',
+    policy_version        VARCHAR(128) NOT NULL DEFAULT '',
+    confidence            NUMERIC(5,4),
+    input_hash            VARCHAR(64),
+    output_hash           VARCHAR(64),
+    started_at            TIMESTAMPTZ,
+    finished_at           TIMESTAMPTZ,
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_verifier_work_identity ON verifier_work_records(verifier_identity_id, created_at DESC);
+CREATE INDEX idx_verifier_work_subject ON verifier_work_records(subject_type, subject_uuid, created_at DESC);
+CREATE INDEX idx_verifier_work_task ON verifier_work_records(task_type, created_at DESC);
+
+COMMENT ON TABLE verifier_work_records IS '见证者各作业模块的可追溯执行记录；敏感正文仅保留哈希或摘要';
+COMMENT ON COLUMN verifier_work_records.outcome IS '例如submitted,approved,rejected,deferred,failed';
