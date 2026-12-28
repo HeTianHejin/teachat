@@ -28,3 +28,21 @@ func TestVerifierTextHash(t *testing.T) {
 		t.Fatalf("sha256 hex length = %d, want 64", len(first))
 	}
 }
+
+func TestSkillReviewTaskModuleRegistration(t *testing.T) {
+	verifierTaskModules.RLock()
+	module, ok := verifierTaskModules.modules[VerifierTaskSkillReview]
+	verifierTaskModules.RUnlock()
+	if !ok {
+		t.Fatal("skill-review module is not registered")
+	}
+	if module.TaskType() != VerifierTaskSkillReview {
+		t.Fatalf("task type = %q", module.TaskType())
+	}
+	if module.RequiredScope() != VerifierTaskSkillReview {
+		t.Fatal("skill-review module should require skill-review scope")
+	}
+	if err := RegisterVerifierTaskModule(SkillReviewTaskModule{}); err == nil {
+		t.Fatal("duplicate skill-review module registration should fail")
+	}
+}

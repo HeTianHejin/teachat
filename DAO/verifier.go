@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -16,15 +17,25 @@ const (
 	VerifierStatusPaused  = 2
 	VerifierStatusRetired = 3
 
-	VerifierTaskSkillReview       = "skill-review"
-	VerifierTaskTeaCircleAnalysis = "tea-circle-analysis"
+	VerifierTaskSkillReview        = "skill-review"
+	VerifierTaskTeaCircleAnalysis  = "tea-circle-analysis"
+	VerifierTaskTeaSpeechObjective = "tea-speech-objective"
+	VerifierTaskTeaSpeechProject   = "tea-speech-project"
+	VerifierTaskTeaSpeechThread    = "tea-speech-thread"
+	VerifierTaskTeaSpeechTaste     = "tea-speech-taste"
+	VerifierTaskTeaSpeechAnalysis  = "tea-speech-analysis"
+	VerifierTaskSourceResearch     = "source-research"
+	VerifierTaskHumanReview        = "human-review"
 
 	VerifierActionApprove = "approve"
 	VerifierActionReject  = "reject"
 
 	VerifierOutcomeSubmitted = "submitted"
+	VerifierOutcomeApproved  = "approved"
+	VerifierOutcomeRejected  = "rejected"
 	VerifierOutcomeDeferred  = "deferred"
 	VerifierOutcomeFailed    = "failed"
+	VerifierOutcomeRecorded  = "recorded"
 )
 
 // VerifierIdentity 是永久不可复用的见证者身份。
@@ -132,11 +143,96 @@ func hashText(value string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// SkillReviewModule 是技能审核作业的模块入口。
-// 它同时完成技能终态更新和作业记录写入；任一步失败则整体回滚。
+// ExecuteSkillReview 保留旧调用兼容入口，内部由技能审核作业模块执行。
 func ExecuteSkillReview(ctx context.Context, reviewerUserId int, skillUuid string, approved bool, reason string) (*Skill, error) {
+	action := VerifierActionReject
+	if approved {
+		action = VerifierActionApprove
+	}
+	output, err := ExecuteVerifierTask(ctx, reviewerUserId, VerifierTaskSkillReview, VerifierTaskInput{
+		SubjectType: "skill",
+		SubjectUuid: skillUuid,
+		Action:      action,
+		Reason:      reason,
+		Payload:     approved,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if skill, ok := output.Result.(*Skill); ok {
+		return skill, nil
+	}
+	return nil, errors.New("技能审核模块未返回审核后的技能")
+}
+
+// VerifierTaskInput 是作业模块的通用输入。
+// 模块特有字段可放入 Payload，通用调度层不解析业务语义。
+type VerifierTaskInput struct {
+	SubjectType string
+	SubjectUuid string
+	Action      string
+	Reason      string
+	Payload     any
+}
+
+// VerifierTaskOutput 是作业模块的通用输出。
+// Result 可为模块特有结构（例如审核后的 Skill），不进入通用注册表。
+type VerifierTaskOutput struct {
+	SubjectType     string
+	SubjectUuid     string
+	Action          string
+	Outcome         string
+	Reason          string
+	EvidenceSummary string
+	Confidence      *float64
+	InputHash       string
+	OutputHash      string
+	Result          any
+}
+
+// VerifierTaskModule 是独立作业模块必须实现的接口。
+type VerifierTaskModule interface {
+	TaskType() string
+	RequiredScope() string
+	Execute(ctx context.Context, identity VerifierIdentity, input VerifierTaskInput) (*VerifierTaskOutput, error)
+}
+
+var verifierTaskModules = struct {
+	sync.RWMutex
+	modules map[string]VerifierTaskModule
+}{modules: make(map[string]VerifierTaskModule)}
+
+// RegisterVerifierTaskModule 注册独立作业模块；重复注册同一任务类型视为配置冲突。
+func RegisterVerifierTaskModule(module VerifierTaskModule) error {
+	if module == nil {
+		return errors.New("作业模块不能为空")
+	}
+	taskType := strings.TrimSpace(module.TaskType())
+	if taskType == "" {
+		return errors.New("作业模块类型不能为空")
+	}
+
+	verifierTaskModules.Lock()
+	defer verifierTaskModules.Unlock()
+	if _, exists := verifierTaskModules.modules[taskType]; exists {
+		return errors.New("作业模块类型已注册：" + taskType)
+	}
+	verifierTaskModules.modules[taskType] = module
+	return nil
+}
+
+// ExecuteVerifierTask 是统一作业调度入口：校验身份、状态、作业范围后再调用模块。
+func ExecuteVerifierTask(ctx context.Context, reviewerUserId int, taskType string, input VerifierTaskInput) (*VerifierTaskOutput, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
+
+	taskType = strings.TrimSpace(taskType)
+	verifierTaskModules.RLock()
+	module, exists := verifierTaskModules.modules[taskType]
+	verifierTaskModules.RUnlock()
+	if !exists {
+		return nil, errors.New("未注册的见证者作业模块：" + taskType)
+	}
 
 	identity, err := GetVerifierIdentityByUserID(ctx, reviewerUserId)
 	if err != nil {
@@ -145,65 +241,10 @@ func ExecuteSkillReview(ctx context.Context, reviewerUserId int, skillUuid strin
 	if identity.Status != VerifierStatusActive {
 		return nil, errors.New("见证者身份未启用")
 	}
-	if !identity.HasWorkScope(VerifierTaskSkillReview) {
-		return nil, errors.New("见证者身份未获得技能审核作业范围")
+	requiredScope := strings.TrimSpace(module.RequiredScope())
+	if requiredScope == "" || !identity.HasWorkScope(requiredScope) {
+		return nil, errors.New("见证者身份未获得该作业范围：" + taskType)
 	}
 
-	started := time.Now()
-	tx, err := DB.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	committed := false
-	defer func() {
-		if !committed {
-			_ = tx.Rollback()
-		}
-	}()
-
-	skill := Skill{Uuid: skillUuid}
-	if err = skill.GetByIdOrUUIDWithTx(ctx, tx); err != nil {
-		return nil, err
-	}
-	if skill.ReviewStatus != PendingSkillReviewStatus {
-		return nil, errors.New("该技能已被处理或不在待审核状态")
-	}
-
-	if err = skill.ReviewWithTx(ctx, tx, reviewerUserId, approved, reason); err != nil {
-		return nil, err
-	}
-
-	finished := time.Now()
-	outputHashInput := fmt.Sprintf("%s|%s|%d", skillUuid, reason, skill.ReviewStatus)
-	record := VerifierWorkRecord{
-		VerifierIdentityId: identity.Id,
-		ExecutingUserId:    reviewerUserId,
-		TaskType:           VerifierTaskSkillReview,
-		SubjectType:        "skill",
-		SubjectUuid:        skillUuid,
-		Action:             VerifierActionApprove,
-		Outcome:            VerifierOutcomeSubmitted,
-		Reason:             reason,
-		EvidenceSummary:    "技能审核描述与见证者判定",
-		ModelFamily:        identity.ModelFamily,
-		ModelVersion:       identity.ModelVersion,
-		Provider:           identity.Provider,
-		PolicyVersion:      identity.PolicyVersion,
-		InputHash:          hashText(skill.Description),
-		OutputHash:         hashText(outputHashInput),
-		StartedAt:          &started,
-		FinishedAt:         &finished,
-	}
-	if !approved {
-		record.Action = VerifierActionReject
-	}
-	if err = record.CreateWithTx(ctx, tx); err != nil {
-		return nil, err
-	}
-
-	if err = tx.Commit(); err != nil {
-		return nil, err
-	}
-	committed = true
-	return &skill, nil
+	return module.Execute(ctx, identity, input)
 }

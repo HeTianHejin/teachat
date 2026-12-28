@@ -2003,7 +2003,7 @@ COMMENT ON COLUMN messages.receiver_type IS '接收者类型：0-全体，1-成�
 COMMENT ON COLUMN messages.receiver_id IS '接收者ID，全体时为0';
 
 -- 字段注释
-COMMENT ON COLUMN teams.class IS '团队类型：0-系统团队，1-开放式，2-封闭式，3-线下茶会家庭临时监护团队，10-开放式草团，20-封闭式草团，31-已婉拒开放式，32-已婉拒封闭式';
+COMMENT ON COLUMN teams.class IS '团队类型：0-系统团队，1-开放式，2-封闭式，3-线下茶会家庭临时监护团队，10-开放式草团，20-封闭式草团，31-已婉拒开放式，32-已婉拒封闭式草团';
 COMMENT ON COLUMN teams.nature IS '团队性质：0-未知/特殊，1-职业团队，2-业余团队';
 COMMENT ON COLUMN teams.tags IS '分类标签，逗号分隔，如"诗词书法,文化艺术"；职业团队必须从 industry_tags 白名单中选取';
 COMMENT ON COLUMN groups.class IS '集团类型：1-开放式，2-封闭式，10-开放式草集团，20-封闭式草集团，31-已婉拒开放式草集团，32-已婉拒封闭式草集团';
@@ -2116,7 +2116,7 @@ CREATE TABLE verifier_work_records (
     uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
     verifier_identity_id  INTEGER NOT NULL REFERENCES verifier_identities(id),
     executing_user_id     INTEGER REFERENCES users(id),
-    task_type             VARCHAR(64) NOT NULL CHECK (task_type IN ('skill-review','tea-circle-analysis','source-research','human-review')),
+    task_type             VARCHAR(64) NOT NULL CHECK (task_type IN ('skill-review','tea-circle-analysis','tea-speech-analysis','source-research','human-review')),
     subject_type          VARCHAR(64) NOT NULL,
     subject_uuid          VARCHAR(64) NOT NULL,
     action                VARCHAR(32) NOT NULL CHECK (action IN ('approve','reject','suggest','defer','retry','retire')),
@@ -2141,3 +2141,30 @@ CREATE INDEX idx_verifier_work_task ON verifier_work_records(task_type, created_
 
 COMMENT ON TABLE verifier_work_records IS '见证者各作业模块的可追溯执行记录；敏感正文仅保留哈希或摘要';
 COMMENT ON COLUMN verifier_work_records.outcome IS '例如submitted,approved,rejected,deferred,failed';
+
+-- 茶语多元目标辅助分析：茶围、茶台、茶议、品味共享的只读建议结果。
+-- original text is never stored; suggested_split and clarifications are author-confirmable guidance.
+CREATE TABLE tea_speech_analyses (
+    id                BIGSERIAL PRIMARY KEY,
+    uuid              VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    subject_type      VARCHAR(16) NOT NULL CHECK (subject_type IN ('objective','project','thread','taste')),
+    subject_uuid      VARCHAR(64) NOT NULL,
+    title             VARCHAR(255) NOT NULL DEFAULT '',
+    status            VARCHAR(16) NOT NULL CHECK (status IN ('atomic','multiple','unclear')),
+    core_claim        TEXT NOT NULL DEFAULT '',
+    suggested_split   TEXT NOT NULL DEFAULT '',
+    clarifications    TEXT NOT NULL DEFAULT '',
+    stance_suitable   BOOLEAN NOT NULL DEFAULT false,
+    provider_summary  TEXT NOT NULL DEFAULT '',
+    confidence        NUMERIC(5,4),
+    input_hash        VARCHAR(64),
+    confirmed         BOOLEAN NOT NULL DEFAULT false,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMPTZ
+);
+
+CREATE INDEX idx_tea_speech_subject ON tea_speech_analyses(subject_type, subject_uuid, created_at DESC);
+CREATE INDEX idx_tea_speech_status ON tea_speech_analyses(status, created_at DESC);
+
+COMMENT ON TABLE tea_speech_analyses IS '茶语多目标辅助分析建议，不替作者确认目标、不自动改写原文';
+COMMENT ON COLUMN tea_speech_analyses.confirmed IS '作者是否确认或采纳分析建议；false表示仅供参考';

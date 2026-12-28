@@ -73,7 +73,7 @@ INSERT INTO verifier_identities (
 )
 SELECT
     2, '见证者2号·AGI技能审核', 'agent', u.id, ap.id,
-    1, 'skill-review', ap.model_family, ap.model_version, ap.provider, 'skill-review-v1', CURRENT_TIMESTAMP
+    1, 'skill-review,tea-speech-analysis', ap.model_family, ap.model_version, ap.provider, 'skill-review-v1,tea-speech-analysis-v1', CURRENT_TIMESTAMP
 FROM users u
 JOIN agent_profiles ap ON ap.user_id = u.id
 WHERE u.id = 3

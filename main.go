@@ -338,15 +338,16 @@ func main() {
 	mux.HandleFunc("/v1/verifier/service-offering/review", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierServiceOfferingReview))
 	mux.HandleFunc("/v1/verifier/skills", route.HandleVerifierSkills)
 	mux.HandleFunc("/v1/verifier/skill/review", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierSkillReview))
-	mux.HandleFunc("/v1/verifier/order/approve", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderApprove))     // 审批茶订单
-	mux.HandleFunc("/v1/verifier/order/reject", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderReject))       // 拒绝茶订单
-	mux.HandleFunc("/v1/verifier/order/forfeit", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderForfeit))    // 罚没茶订单（恶意/不道德内容）
-	mux.HandleFunc("/v1/verifier/order/pause", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderPause))        // 暂停茶订单
-	mux.HandleFunc("/v1/verifier/order/cancel", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderCancel))      // 终止茶订单
+	mux.HandleFunc("/v1/verifier/order/approve", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderApprove)) // 审批茶订单
+	mux.HandleFunc("/v1/verifier/order/reject", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderReject))   // 拒绝茶订单
+	mux.HandleFunc("/v1/verifier/order/forfeit", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderForfeit)) // 罚没茶订单（恶意/不道德内容）
+	mux.HandleFunc("/v1/verifier/order/pause", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderPause))     // 暂停茶订单
+	mux.HandleFunc("/v1/verifier/order/cancel", route.RequireAgentScopeHTML(dao.AgentScopeReview, route.HandleVerifierOrderCancel))   // 终止茶订单
 
 	// 见证者团队的 AGI 登录后可用的 JSON 接口：读取待审核列表并提交审核决定。
 	mux.HandleFunc("/v1/api/verifier/skills", route.HandleVerifierSkillsAPI)                                                              // 待审核技能列表API
 	mux.HandleFunc("/v1/api/verifier/skill/review", route.RequireAgentScopeAPI(dao.AgentScopeReview, route.HandleVerifierSkillReviewAPI)) // 技能审核API
+	mux.HandleFunc("/v1/api/verifier/tea-speech/analyze", route.RequireAgentScopeAPI(dao.AgentScopeRead, route.HandleTeaSpeechAnalysisAPI))
 
 	// 茶订单详情路由（见证者及参与团队均可查看）
 	mux.HandleFunc("/v1/tea-order/detail", route.HandleTeaOrderDetail)
@@ -364,8 +365,8 @@ func main() {
 	mux.HandleFunc("/v1/tea/user/transfer/new/user_to_team", route.RequireAgentScopeAPI(dao.AgentScopeTrade, route.CreateTeaUserToTeamTransferAPI)) // 用户对团队创建转账API
 	mux.HandleFunc("/v1/tea/user/transfers/user_to_user/pending/page", route.GetTeaUserToUserPendingTransfers)                                      // 等待对方用户待确认，用户对用户转账(待确认状态)页面
 	mux.HandleFunc("/v1/tea/user/transfers/user_to_team/pending/page", route.GetTeaUserToTeamPendingTransfers)                                      // 等待对方团队成员确认，用户对团队转账(待确认状态)页面
-	mux.HandleFunc("/v1/tea/user/transfers/user_to_user/completed/page", route.GetTeaUserToUserCompletedTransfers)                                  // 用户对用户转出已完成记录列表页面(仅已完成状态)
-	mux.HandleFunc("/v1/tea/user/transfers/user_to_team/completed/page", route.GetTeaUserToTeamCompletedTransfers)                                  // 用户对团队转出已完成记录列表页面(仅已完成状态)
+	mux.HandleFunc("/v1/tea/user/transfers/user_to_user/completed/page", route.GetTeaUserToUserCompletedTransfers)                                  // 用户对用户转出已完成记录页面(仅已完成状态)
+	mux.HandleFunc("/v1/tea/user/transfers/user_to_team/completed/page", route.GetTeaUserToTeamCompletedTransfers)                                  // 用户对团队转出已完成记录页面(仅已完成状态)
 	// 超时的转账记录
 	mux.HandleFunc("/v1/tea/user/transfers/user_to_user/expired/page", route.GetTeaUserToUserExpiredTransfers) // 用户对用户转出已超时记录列表页面(仅已超时状态)
 	mux.HandleFunc("/v1/tea/user/transfers/user_to_team/expired/page", route.GetTeaUserToTeamExpiredTransfers) // 用户对团队转出已超时记录列表页面(仅已超时状态)

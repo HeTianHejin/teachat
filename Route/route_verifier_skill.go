@@ -85,8 +85,23 @@ func HandleVerifierSkillReview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if _, err = dao.ExecuteSkillReview(r.Context(), user.Id, skill.Uuid, approved, reason); err != nil {
+	action := dao.VerifierActionReject
+	if approved {
+		action = dao.VerifierActionApprove
+	}
+	output, err := dao.ExecuteVerifierTask(r.Context(), user.Id, dao.VerifierTaskSkillReview, dao.VerifierTaskInput{
+		SubjectType: "skill",
+		SubjectUuid: skill.Uuid,
+		Action:      action,
+		Reason:      reason,
+		Payload:     approved,
+	})
+	if err != nil {
 		report(w, *user, fmt.Sprintf("技能审核失败：%v", err))
+		return
+	}
+	if output == nil || output.Result == nil {
+		report(w, *user, "技能审核模块未返回审核后的技能")
 		return
 	}
 	http.Redirect(w, r, "/v1/verifier/skills", http.StatusSeeOther)
@@ -234,9 +249,28 @@ func HandleVerifierSkillReviewAPI(w http.ResponseWriter, r *http.Request) {
 		respondWithError(w, http.StatusConflict, "该技能已被处理或不在待审核状态，请刷新列表")
 		return
 	}
-	reviewedSkill, err := dao.ExecuteSkillReview(r.Context(), user.Id, skill.Uuid, approved, req.Reason)
+	action := dao.VerifierActionReject
+	if approved {
+		action = dao.VerifierActionApprove
+	}
+	output, err := dao.ExecuteVerifierTask(r.Context(), user.Id, dao.VerifierTaskSkillReview, dao.VerifierTaskInput{
+		SubjectType: "skill",
+		SubjectUuid: skill.Uuid,
+		Action:      action,
+		Reason:      req.Reason,
+		Payload:     approved,
+	})
 	if err != nil {
 		respondWithError(w, http.StatusConflict, fmt.Sprintf("技能审核失败：%v", err))
+		return
+	}
+	if output == nil {
+		respondWithError(w, http.StatusInternalServerError, "技能审核模块未返回审核结果")
+		return
+	}
+	reviewedSkill, ok := output.Result.(*dao.Skill)
+	if !ok {
+		respondWithError(w, http.StatusInternalServerError, "技能审核模块未返回审核后的技能")
 		return
 	}
 	respondWithSuccess(w, "技能审核完成", map[string]any{

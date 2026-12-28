@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS verifier_work_records (
     uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
     verifier_identity_id  INTEGER NOT NULL REFERENCES verifier_identities(id),
     executing_user_id     INTEGER REFERENCES users(id),
-    task_type             VARCHAR(64) NOT NULL CHECK (task_type IN ('skill-review','tea-circle-analysis','source-research','human-review')),
+    task_type             VARCHAR(64) NOT NULL CHECK (task_type IN ('skill-review','tea-circle-analysis','tea-speech-analysis','source-research','human-review')),
     subject_type          VARCHAR(64) NOT NULL,
     subject_uuid          VARCHAR(64) NOT NULL,
     action                VARCHAR(32) NOT NULL CHECK (action IN ('approve','reject','suggest','defer','retry','retire')),
@@ -46,11 +46,32 @@ CREATE TABLE IF NOT EXISTS verifier_work_records (
     created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS tea_speech_analyses (
+    id                BIGSERIAL PRIMARY KEY,
+    uuid              VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    subject_type      VARCHAR(16) NOT NULL CHECK (subject_type IN ('objective','project','thread','taste')),
+    subject_uuid      VARCHAR(64) NOT NULL,
+    title             VARCHAR(255) NOT NULL DEFAULT '',
+    status            VARCHAR(16) NOT NULL CHECK (status IN ('atomic','multiple','unclear')),
+    core_claim        TEXT NOT NULL DEFAULT '',
+    suggested_split   TEXT NOT NULL DEFAULT '',
+    clarifications    TEXT NOT NULL DEFAULT '',
+    stance_suitable   BOOLEAN NOT NULL DEFAULT false,
+    provider_summary  TEXT NOT NULL DEFAULT '',
+    confidence        NUMERIC(5,4),
+    input_hash        VARCHAR(64),
+    confirmed         BOOLEAN NOT NULL DEFAULT false,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at        TIMESTAMPTZ
+);
+
 CREATE INDEX IF NOT EXISTS idx_verifier_identities_user ON verifier_identities(user_id);
 CREATE INDEX IF NOT EXISTS idx_verifier_identities_status ON verifier_identities(status);
 CREATE INDEX IF NOT EXISTS idx_verifier_work_identity ON verifier_work_records(verifier_identity_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_verifier_work_subject ON verifier_work_records(subject_type, subject_uuid, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_verifier_work_task ON verifier_work_records(task_type, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tea_speech_subject ON tea_speech_analyses(subject_type, subject_uuid, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tea_speech_status ON tea_speech_analyses(status, created_at DESC);
 
 INSERT INTO verifier_identities (
     member_no, display_name, identity_kind, user_id, agent_profile_id,
@@ -68,8 +89,18 @@ INSERT INTO verifier_identities (
 )
 SELECT
     2, '见证者2号·AGI技能审核', 'agent', u.id, ap.id,
-    1, 'skill-review', ap.model_family, ap.model_version, ap.provider, 'skill-review-v1', CURRENT_TIMESTAMP
+    1, 'skill-review,tea-speech-analysis', ap.model_family, ap.model_version, ap.provider, 'skill-review-v1,tea-speech-analysis-v1', CURRENT_TIMESTAMP
 FROM users u
 JOIN agent_profiles ap ON ap.user_id = u.id
 WHERE u.id = 3
 ON CONFLICT (member_no) DO NOTHING;
+
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'verifier_work_records_task_type_check') THEN
+        ALTER TABLE verifier_work_records DROP CONSTRAINT verifier_work_records_task_type_check;
+    END IF;
+END $$;
+ALTER TABLE verifier_work_records
+    ADD CONSTRAINT verifier_work_records_task_type_check
+    CHECK (task_type IN ('skill-review','tea-circle-analysis','tea-speech-analysis','source-research','human-review'));

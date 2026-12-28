@@ -155,3 +155,12 @@ func TestNewVerifierSkillItem(t *testing.T) {
 		}
 	}
 }
+
+func TestTeaSpeechAnalysisAPIRejectsWrongMethod(t *testing.T) {
+	rec := httptest.NewRecorder()
+	req := httptest.NewRequest(http.MethodGet, "/v1/api/verifier/tea-speech/analyze", nil)
+	HandleTeaSpeechAnalysisAPI(rec, req)
+	if rec.Code != http.StatusMethodNotAllowed {
+		t.Fatalf("status = %d, want 405", rec.Code)
+	}
+}
