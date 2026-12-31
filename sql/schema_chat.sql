@@ -2142,29 +2142,54 @@ CREATE INDEX idx_verifier_work_task ON verifier_work_records(task_type, created_
 COMMENT ON TABLE verifier_work_records IS '见证者各作业模块的可追溯执行记录；敏感正文仅保留哈希或摘要';
 COMMENT ON COLUMN verifier_work_records.outcome IS '例如submitted,approved,rejected,deferred,failed';
 
--- 茶语多元目标辅助分析：茶围、茶台、茶议、品味共享的只读建议结果。
--- original text is never stored; suggested_split and clarifications are author-confirmable guidance.
-CREATE TABLE tea_speech_analyses (
-    id                BIGSERIAL PRIMARY KEY,
-    uuid              VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
-    subject_type      VARCHAR(16) NOT NULL CHECK (subject_type IN ('objective','project','thread','taste')),
-    subject_uuid      VARCHAR(64) NOT NULL,
-    title             VARCHAR(255) NOT NULL DEFAULT '',
-    status            VARCHAR(16) NOT NULL CHECK (status IN ('atomic','multiple','unclear')),
-    core_claim        TEXT NOT NULL DEFAULT '',
-    suggested_split   TEXT NOT NULL DEFAULT '',
-    clarifications    TEXT NOT NULL DEFAULT '',
-    stance_suitable   BOOLEAN NOT NULL DEFAULT false,
-    provider_summary  TEXT NOT NULL DEFAULT '',
-    confidence        NUMERIC(5,4),
-    input_hash        VARCHAR(64),
-    confirmed         BOOLEAN NOT NULL DEFAULT false,
-    created_at        TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at        TIMESTAMPTZ
+-- 数据库任务租约：避免同一作业被多个见证者重复执行。
+CREATE TABLE verifier_task_leases (
+    id                    BIGSERIAL PRIMARY KEY,
+    uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    task_type             VARCHAR(64) NOT NULL,
+    subject_type          VARCHAR(64) NOT NULL,
+    subject_uuid          VARCHAR(64) NOT NULL,
+    lease_identity_id     INTEGER NOT NULL REFERENCES verifier_identities(id),
+    lease_user_id         INTEGER NOT NULL REFERENCES users(id),
+    status                VARCHAR(16) NOT NULL CHECK (status IN ('active','completed','released','expired')),
+    lease_token           VARCHAR(64) NOT NULL,
+    attempt               INTEGER NOT NULL DEFAULT 1 CHECK (attempt >= 1),
+    lease_expires_at      TIMESTAMPTZ NOT NULL,
+    completed_at          TIMESTAMPTZ,
+    released_at           TIMESTAMPTZ,
+    failure_reason        TEXT NOT NULL DEFAULT '',
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMPTZ
 );
 
-CREATE INDEX idx_tea_speech_subject ON tea_speech_analyses(subject_type, subject_uuid, created_at DESC);
-CREATE INDEX idx_tea_speech_status ON tea_speech_analyses(status, created_at DESC);
+CREATE UNIQUE INDEX idx_verifier_task_active_unique
+    ON verifier_task_leases(task_type, subject_type, subject_uuid)
+    WHERE status = 'active';
+CREATE INDEX idx_verifier_task_expiry ON verifier_task_leases(status, lease_expires_at);
 
-COMMENT ON TABLE tea_speech_analyses IS '茶语多目标辅助分析建议，不替作者确认目标、不自动改写原文';
-COMMENT ON COLUMN tea_speech_analyses.confirmed IS '作者是否确认或采纳分析建议；false表示仅供参考';
+-- 独立意见：不同见证者并列保存，不静默合并或覆盖。
+CREATE TABLE verifier_independent_opinions (
+    id                    BIGSERIAL PRIMARY KEY,
+    uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    task_type             VARCHAR(64) NOT NULL,
+    subject_type          VARCHAR(64) NOT NULL,
+    subject_uuid          VARCHAR(64) NOT NULL,
+    verifier_identity_id  INTEGER NOT NULL REFERENCES verifier_identities(id),
+    executing_user_id     INTEGER NOT NULL REFERENCES users(id),
+    analysis_uuid         VARCHAR(64),
+    work_record_uuid     VARCHAR(64),
+    status                VARCHAR(16) NOT NULL CHECK (status IN ('recorded','adopted','rejected')),
+    suggestion            TEXT NOT NULL DEFAULT '',
+    evidence_summary      TEXT NOT NULL DEFAULT '',
+    confidence            NUMERIC(5,4),
+    input_hash            VARCHAR(64),
+    output_hash           VARCHAR(64),
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMPTZ
+);
+
+CREATE INDEX idx_verifier_opinions_subject ON verifier_independent_opinions(subject_type, subject_uuid, created_at DESC);
+CREATE INDEX idx_verifier_opinions_identity ON verifier_independent_opinions(verifier_identity_id, created_at DESC);
+
+COMMENT ON TABLE verifier_task_leases IS '见证者作业认领租约；租约期满可由热备用见证者接手';
+COMMENT ON TABLE verifier_independent_opinions IS '不同见证者的独立意见并列记录，不自动合并或形成单一裁决';

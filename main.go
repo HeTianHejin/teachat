@@ -348,6 +348,9 @@ func main() {
 	mux.HandleFunc("/v1/api/verifier/skills", route.HandleVerifierSkillsAPI)                                                              // 待审核技能列表API
 	mux.HandleFunc("/v1/api/verifier/skill/review", route.RequireAgentScopeAPI(dao.AgentScopeReview, route.HandleVerifierSkillReviewAPI)) // 技能审核API
 	mux.HandleFunc("/v1/api/verifier/tea-speech/analyze", route.RequireAgentScopeAPI(dao.AgentScopeRead, route.HandleTeaSpeechAnalysisAPI))
+	mux.HandleFunc("/v1/api/verifier/task/hot-standby", route.RequireAgentScopeAPI(dao.AgentScopeReview, route.HandleVerifierHotStandbyClaimAPI))
+	mux.HandleFunc("/v1/api/verifier/opinions", route.RequireAgentScopeAPI(dao.AgentScopeRead, route.HandleVerifierOpinionsAPI))
+	mux.HandleFunc("/v1/api/verifier/opinions/status", route.RequireAgentScopeAPI(dao.AgentScopeReview, route.HandleVerifierOpinionStatusAPI))
 
 	// 茶订单详情路由（见证者及参与团队均可查看）
 	mux.HandleFunc("/v1/tea-order/detail", route.HandleTeaOrderDetail)

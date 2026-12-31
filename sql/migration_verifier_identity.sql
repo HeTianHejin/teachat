@@ -65,6 +65,45 @@ CREATE TABLE IF NOT EXISTS tea_speech_analyses (
     updated_at        TIMESTAMPTZ
 );
 
+CREATE TABLE IF NOT EXISTS verifier_task_leases (
+    id                    BIGSERIAL PRIMARY KEY,
+    uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    task_type             VARCHAR(64) NOT NULL,
+    subject_type          VARCHAR(64) NOT NULL,
+    subject_uuid          VARCHAR(64) NOT NULL,
+    lease_identity_id     INTEGER NOT NULL REFERENCES verifier_identities(id),
+    lease_user_id         INTEGER NOT NULL REFERENCES users(id),
+    status                VARCHAR(16) NOT NULL CHECK (status IN ('active','completed','released','expired')),
+    lease_token           VARCHAR(64) NOT NULL,
+    attempt               INTEGER NOT NULL DEFAULT 1 CHECK (attempt >= 1),
+    lease_expires_at      TIMESTAMPTZ NOT NULL,
+    completed_at          TIMESTAMPTZ,
+    released_at           TIMESTAMPTZ,
+    failure_reason        TEXT NOT NULL DEFAULT '',
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS verifier_independent_opinions (
+    id                    BIGSERIAL PRIMARY KEY,
+    uuid                  VARCHAR(64) NOT NULL UNIQUE DEFAULT gen_random_uuid(),
+    task_type             VARCHAR(64) NOT NULL,
+    subject_type          VARCHAR(64) NOT NULL,
+    subject_uuid          VARCHAR(64) NOT NULL,
+    verifier_identity_id  INTEGER NOT NULL REFERENCES verifier_identities(id),
+    executing_user_id     INTEGER NOT NULL REFERENCES users(id),
+    analysis_uuid         VARCHAR(64),
+    work_record_uuid     VARCHAR(64),
+    status                VARCHAR(16) NOT NULL CHECK (status IN ('recorded','adopted','rejected')),
+    suggestion            TEXT NOT NULL DEFAULT '',
+    evidence_summary      TEXT NOT NULL DEFAULT '',
+    confidence            NUMERIC(5,4),
+    input_hash            VARCHAR(64),
+    output_hash           VARCHAR(64),
+    created_at            TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at            TIMESTAMPTZ
+);
+
 CREATE INDEX IF NOT EXISTS idx_verifier_identities_user ON verifier_identities(user_id);
 CREATE INDEX IF NOT EXISTS idx_verifier_identities_status ON verifier_identities(status);
 CREATE INDEX IF NOT EXISTS idx_verifier_work_identity ON verifier_work_records(verifier_identity_id, created_at DESC);
@@ -72,6 +111,12 @@ CREATE INDEX IF NOT EXISTS idx_verifier_work_subject ON verifier_work_records(su
 CREATE INDEX IF NOT EXISTS idx_verifier_work_task ON verifier_work_records(task_type, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_tea_speech_subject ON tea_speech_analyses(subject_type, subject_uuid, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_tea_speech_status ON tea_speech_analyses(status, created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_verifier_task_active_unique
+    ON verifier_task_leases(task_type, subject_type, subject_uuid)
+    WHERE status = 'active';
+CREATE INDEX IF NOT EXISTS idx_verifier_task_expiry ON verifier_task_leases(status, lease_expires_at);
+CREATE INDEX IF NOT EXISTS idx_verifier_opinions_subject ON verifier_independent_opinions(subject_type, subject_uuid, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_verifier_opinions_identity ON verifier_independent_opinions(verifier_identity_id, created_at DESC);
 
 INSERT INTO verifier_identities (
     member_no, display_name, identity_kind, user_id, agent_profile_id,

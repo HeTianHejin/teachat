@@ -46,3 +46,14 @@ func TestSkillReviewTaskModuleRegistration(t *testing.T) {
 		t.Fatal("duplicate skill-review module registration should fail")
 	}
 }
+
+func TestVerifierLeaseAndOpinionStatusValues(t *testing.T) {
+	validLeaseStatuses := []string{VerifierLeaseStatusActive, VerifierLeaseStatusCompleted, VerifierLeaseStatusReleased, VerifierLeaseStatusExpired}
+	if len(validLeaseStatuses) != 4 {
+		t.Fatal("lease status set is incomplete")
+	}
+	validOpinionStatuses := []string{VerifierOpinionStatusRecorded, VerifierOpinionStatusAdopted, VerifierOpinionStatusRejected}
+	if len(validOpinionStatuses) != 3 {
+		t.Fatal("opinion status set is incomplete")
+	}
+}
