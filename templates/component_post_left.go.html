@@ -41,8 +41,12 @@
       </div>
 
       <div class="panel-body">
-        <p>{{ .Post.Body }}</p>
-
+        <p>{{ if .DisplayBody }}{{ .DisplayBody }}{{ else }}{{ .Post.Body }}{{ end }}
+          {{ if .IsMasked }}<span class="label label-warning" title="已局部打码">已局部打码</span>{{ end }}
+          {{ if eq .PunishBadge "yellow" }}<span class="label label-warning">黄牌</span>{{ end }}
+          {{ if eq .PunishBadge "red" }}<span class="label label-danger">红牌</span>{{ end }}
+          {{ if .IsFrozen }}<span class="label label-default" title="已冻结"><i class="bi-snow"></i>已冻结</span>{{ end }}
+        </p>
       </div>
 
       <div class="panel-footer">

@@ -45,8 +45,12 @@
         <h4>{{ .ObjectiveBean.Objective.Title }}</h4>
 
         <p style="white-space: pre-wrap;">
-          {{ .ObjectiveBean.Objective.Body }}
+          {{ if .ObjectiveBean.DisplayBody }}{{ .ObjectiveBean.DisplayBody }}{{ else }}{{ .ObjectiveBean.Objective.Body }}{{ end }}
         </p>
+        {{ if .ObjectiveBean.IsMasked }}<span class="label label-warning" title="已局部打码">已局部打码</span>{{ end }}
+        {{ if eq .ObjectiveBean.PunishBadge "yellow" }}<span class="label label-warning">黄牌</span>{{ end }}
+        {{ if eq .ObjectiveBean.PunishBadge "red" }}<span class="label label-danger">红牌</span>{{ end }}
+        {{ if .ObjectiveBean.IsFrozen }}<div class="alert alert-warning" role="alert"><i class="bi-snow"></i> 该茶围已被主持人冻结，暂时不能继续讨论。</div>{{ end }}
         <p class="help-block" style="margin-top: 10px; font-size: smaller; color: #666;">
           此家庭为关联背景资料公开展示，茶围的实际管理权由所选管理团队承担。
         </p>

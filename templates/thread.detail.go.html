@@ -189,8 +189,25 @@
         
 
         <span style="white-space: pre-wrap;">
-          {{ .ThreadBean.Thread.Body }}
+          {{ if .ThreadBean.DisplayBody }}{{ .ThreadBean.DisplayBody }}{{ else }}{{ .ThreadBean.Thread.Body }}{{ end }}
         </span>
+
+        {{ if .ThreadBean.IsMasked }}
+        <span class="label label-warning" title="该内容经主持人局部打码，原文保留用于复核">已局部打码</span>
+        {{ end }}
+        {{ if .ThreadBean.PunishBadge }}
+          {{ if eq .ThreadBean.PunishBadge "yellow" }}
+          <span class="label label-warning" title="主持人黄牌警告">黄牌</span>
+          {{ else if eq .ThreadBean.PunishBadge "red" }}
+          <span class="label label-danger" title="主持人红牌处罚">红牌</span>
+          {{ end }}
+        {{ end }}
+
+        {{ if .ThreadBean.IsFrozen }}
+        <div class="alert alert-warning" role="alert" style="margin-top: 10px;">
+          <i class="bi-snow"></i> 该茶议已被主持人冻结，暂时不能继续讨论。如需申诉，请联系活动主持人或提交申诉。
+        </div>
+        {{ end }}
 
         {{ if and .IsVerifier (ge .ThreadBean.Thread.Category 2) }}
         {{/* 见证者 且分类≥2时 显示完善按钮 */}}

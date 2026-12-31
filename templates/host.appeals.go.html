@@ -1,0 +1,44 @@
+{{ define "content" }}
+
+<ol class="breadcrumb">
+  <li><a href="/v1/verifier/workspace">见证工作间</a></li>
+  <li class="active">主持人申诉复核</li>
+</ol>
+
+<div class="page-header">
+  <h2><i class="bi-shield-exclamation"></i> 主持人申诉复核</h2>
+  <p class="text-muted">由非处罚执行者的见证者复核处罚、打码或冻结的申诉；复核可撤销相应处置。</p>
+</div>
+
+{{ if .Items }}
+  {{ range .Items }}
+  <section class="panel panel-default">
+    <div class="panel-heading">
+      <strong>{{ .Appeal.AppealKind }} 申诉</strong>
+      <span class="label label-warning pull-right">待复核</span>
+    </div>
+    <div class="panel-body">
+      <p><strong>申诉对象 UUID：</strong><code>{{ .Appeal.TargetUuid }}</code></p>
+      <p><strong>申诉人：</strong>{{ .AppellantName }}</p>
+      {{ if .Appeal.Statement }}<p><strong>申诉说明：</strong>{{ .Appeal.Statement }}</p>{{ end }}
+      <p class="text-muted">提交于 {{ .Appeal.CreatedAt.Format "2006-01-02 15:04" }}</p>
+
+      <form action="/v1/host/appeal/review" method="post" style="margin-top: 10px;">
+        <input type="hidden" name="appeal_uuid" value="{{ .Appeal.Uuid }}" />
+        <div class="form-group">
+          <label>复核说明</label>
+          <textarea name="note" class="form-control" rows="2" placeholder="填写复核依据或说明"></textarea>
+        </div>
+        <button type="submit" name="status" value="accepted" class="btn btn-success btn-sm">受理并撤销处置</button>
+        <button type="submit" name="status" value="rejected" class="btn btn-default btn-sm">驳回申诉（维持原处置）</button>
+      </form>
+    </div>
+  </section>
+  {{ end }}
+{{ else }}
+  <div class="alert alert-info">
+    <i class="bi-check-circle"></i> 暂无待复核的申诉。
+  </div>
+{{ end }}
+
+{{ end }}

@@ -36,7 +36,12 @@
        
     </p>
 
-    <p>{{ .Thread.Body }} ...</p>
+    <p>{{ if .DisplayBody }}{{ .DisplayBody }}{{ else }}{{ .Thread.Body }}{{ end }} ...
+      {{ if .IsMasked }}<span class="label label-warning" title="已局部打码">已局部打码</span>{{ end }}
+      {{ if eq .PunishBadge "yellow" }}<span class="label label-warning">黄牌</span>{{ end }}
+      {{ if eq .PunishBadge "red" }}<span class="label label-danger">红牌</span>{{ end }}
+      {{ if .IsFrozen }}<span class="label label-default" title="已冻结"><i class="bi-snow"></i>已冻结</span>{{ end }}
+    </p>
 
     <br />
 

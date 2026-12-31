@@ -62,8 +62,12 @@
           {{ .ProjectBean.Project.Title }}
         </h4>
         <p style="white-space: pre-wrap;">
-          {{ .ProjectBean.Project.Body }}
+          {{ if .ProjectBean.DisplayBody }}{{ .ProjectBean.DisplayBody }}{{ else }}{{ .ProjectBean.Project.Body }}{{ end }}
         </p>
+        {{ if .ProjectBean.IsMasked }}<span class="label label-warning" title="已局部打码">已局部打码</span>{{ end }}
+        {{ if eq .ProjectBean.PunishBadge "yellow" }}<span class="label label-warning">黄牌</span>{{ end }}
+        {{ if eq .ProjectBean.PunishBadge "red" }}<span class="label label-danger">红牌</span>{{ end }}
+        {{ if .ProjectBean.IsFrozen }}<div class="alert alert-warning" role="alert"><i class="bi-snow"></i> 该茶台已被主持人冻结，暂时不能继续讨论。</div>{{ end }}
         <p class="help-block" style="margin-top: 10px; font-size: smaller; color: #666;">
           此家庭为关联背景资料公开展示，茶台的实际管理权由所选台主团队承担。
         </p>

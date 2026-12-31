@@ -45,6 +45,12 @@ type ObjectiveBean struct {
 	AuthorTeam    Team   // 作者发帖时选择的团队，
 
 	ProjectCount int // 附属对象茶台计数
+
+	// 主持人处置展示字段（HOST_PUNISHMENT_MASKING_SPEC）
+	IsFrozen    bool
+	IsMasked    bool
+	DisplayBody string
+	PunishBadge string
 }
 type ObjectiveSupplement struct {
 	SessUser   User // 当前会话用户
@@ -71,6 +77,12 @@ type ProjectBean struct {
 
 	ThreadCount int  // 附属对象茶议计数
 	IsApproved  bool // 是否入围
+
+	// 主持人处置展示字段（HOST_PUNISHMENT_MASKING_SPEC）
+	IsFrozen    bool
+	IsMasked    bool
+	DisplayBody string
+	PunishBadge string
 }
 
 // 某个茶台详情页面渲染所需的动态数据
@@ -189,6 +201,11 @@ type ThreadBean struct {
 
 	StatsSet StatsSet //涉及人事统计数值集合
 
+	// 主持人处置展示字段（HOST_PUNISHMENT_MASKING_SPEC）
+	IsFrozen    bool   // 是否被冻结（不可继续讨论）
+	IsMasked    bool   // 是否被局部打码
+	DisplayBody string // 展示用正文：已打码则为打码结果，否则为原文
+	PunishBadge string // 处罚角标：none / yellow / red
 }
 
 // 加水。追加，补充茶议
@@ -250,6 +267,12 @@ type PostBean struct {
 	Author        User   // 作者
 	AuthorFamily  Family // 作者发帖时选择的家庭，或者默认&家庭茶团
 	AuthorTeam    Team   // 作者创建发帖时选择的团队，或者默认$团队
+
+	// 主持人处置展示字段（HOST_PUNISHMENT_MASKING_SPEC）
+	IsFrozen    bool
+	IsMasked    bool
+	DisplayBody string
+	PunishBadge string
 }
 
 // 用于index页面渲染

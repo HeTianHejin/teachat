@@ -352,6 +352,20 @@ func main() {
 	mux.HandleFunc("/v1/api/verifier/opinions", route.RequireAgentScopeAPI(dao.AgentScopeRead, route.HandleVerifierOpinionsAPI))
 	mux.HandleFunc("/v1/api/verifier/opinions/status", route.RequireAgentScopeAPI(dao.AgentScopeReview, route.HandleVerifierOpinionStatusAPI))
 
+	// 主持人处罚与打码（HOST_PUNISHMENT_MASKING_SPEC）
+	mux.HandleFunc("/v1/api/host/transfer", route.HandleHostTransfer)            // 转移错位内容
+	mux.HandleFunc("/v1/api/host/freeze", route.HandleHostFreeze)                // 冻结茶台展示
+	mux.HandleFunc("/v1/api/host/unfreeze", route.HandleHostUnfreeze)            // 解冻
+	mux.HandleFunc("/v1/api/host/freeze/status", route.HandleHostFreezeStatus)   // 查询冻结状态
+	mux.HandleFunc("/v1/api/host/mask", route.HandleHostMask)                    // 局部打码
+	mux.HandleFunc("/v1/api/host/mask/status", route.HandleHostMaskStatus)       // 查询打码展示结果
+	mux.HandleFunc("/v1/api/host/punish", route.HandleHostPunish)                // 处罚（黄/红/轻度/警告）
+	mux.HandleFunc("/v1/api/host/punish/confirm", route.HandleHostPunishConfirm) // 人类确认红牌
+	mux.HandleFunc("/v1/api/host/appeal", route.HandleHostAppeal)                // 提交申诉
+	mux.HandleFunc("/v1/api/host/appeal/review", route.HandleHostAppealReview)   // 复核申诉
+	mux.HandleFunc("/v1/host/appeals", route.HandleHostAppealsPage)              // 申诉复核页面（见证者）
+	mux.HandleFunc("/v1/host/appeal/review", route.HandleHostAppealReviewPage)   // 申诉复核表单提交
+
 	// 茶订单详情路由（见证者及参与团队均可查看）
 	mux.HandleFunc("/v1/tea-order/detail", route.HandleTeaOrderDetail)
 

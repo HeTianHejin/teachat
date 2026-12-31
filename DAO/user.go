@@ -25,6 +25,13 @@ type User struct {
 	Avatar     string
 	UpdatedAt  *time.Time
 
+	// 主持人处罚积分与打码周期（HOST_PUNISHMENT_MASKING_SPEC）
+	DisciplinePoints         int
+	DisciplinePeriodStart    *time.Time
+	DisciplineBlacklisted    bool
+	DisciplineBlacklistedAt  *time.Time
+	DisciplineBlacklistedWhy string
+
 	//Footprint 浏览页面足迹，不保存到数据库，
 	//用于临时记录点击‘登录’按钮时页面，以便登船成功后返回同一页面，
 	Footprint string

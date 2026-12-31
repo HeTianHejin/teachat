@@ -1,6 +1,7 @@
 package route
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 	dao "teachat/DAO"
@@ -148,6 +149,13 @@ func fetchThreadBean(thread dao.Thread, r *http.Request) (tB dao.ThreadBean, err
 	//idea是否被采纳
 	tB.IsApproved = thread.IsApproved()
 
+	// 主持人处置展示（冻结/打码/处罚角标）
+	display := dao.GetHostDisciplineDisplay(r.Context(), "thread", thread.Uuid, thread.Body)
+	tB.IsFrozen = display.IsFrozen
+	tB.IsMasked = display.IsMasked
+	tB.DisplayBody = display.DisplayBody
+	tB.PunishBadge = display.PunishBadge
+
 	return tB, nil
 }
 
@@ -220,6 +228,13 @@ func fetchObjectiveBean(ob dao.Objective) (ObjectiveBean dao.ObjectiveBean, err 
 		return
 	}
 
+	// 主持人处置展示（冻结/打码/处罚角标）
+	display := dao.GetHostDisciplineDisplay(context.Background(), "objective", ob.Uuid, ob.Body)
+	oB.IsFrozen = display.IsFrozen
+	oB.IsMasked = display.IsMasked
+	oB.DisplayBody = display.DisplayBody
+	oB.PunishBadge = display.PunishBadge
+
 	return oB, nil
 }
 
@@ -285,6 +300,13 @@ func fetchProjectBean(project dao.Project) (ProjectBean dao.ProjectBean, err err
 	}
 	pb.IsApproved = ok
 
+	// 主持人处置展示（冻结/打码/处罚角标）
+	display := dao.GetHostDisciplineDisplay(context.Background(), "project", project.Uuid, project.Body)
+	pb.IsFrozen = display.IsFrozen
+	pb.IsMasked = display.IsMasked
+	pb.DisplayBody = display.DisplayBody
+	pb.PunishBadge = display.PunishBadge
+
 	return pb, nil
 }
 
@@ -328,6 +350,13 @@ func fetchPostBean(post dao.Post) (PostBean dao.PostBean, err error) {
 		return
 	}
 	PostBean.AuthorTeam = team
+
+	// 主持人处置展示（冻结/打码/处罚角标）
+	display := dao.GetHostDisciplineDisplay(context.Background(), "taste", post.Uuid, post.Body)
+	PostBean.IsFrozen = display.IsFrozen
+	PostBean.IsMasked = display.IsMasked
+	PostBean.DisplayBody = display.DisplayBody
+	PostBean.PunishBadge = display.PunishBadge
 
 	return PostBean, nil
 }
